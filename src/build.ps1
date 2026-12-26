@@ -45,6 +45,6 @@ if (Test-Path $out) {
     "/resource:$lib\Microsoft.Web.WebView2.WinForms.dll,Microsoft.Web.WebView2.WinForms.dll" `
     "/resource:$lib\WebView2Loader.dll,WebView2Loader.dll" `
     "/resource:$logo,logo.png" `
-    (Join-Path $PSScriptRoot 'MultiRoblox.cs') (Join-Path $PSScriptRoot 'WindowGrid.cs') (Join-Path $PSScriptRoot 'Interface.cs') (Join-Path $PSScriptRoot 'RobloxSettings.cs') (Join-Path $PSScriptRoot 'Launcher.cs') (Join-Path $PSScriptRoot 'EventCloser.cs') (Join-Path $PSScriptRoot 'Lang.cs') (Join-Path $PSScriptRoot 'Security.cs')
+    (Join-Path $PSScriptRoot 'MultiRoblox.cs') (Join-Path $PSScriptRoot 'WindowGrid.cs') (Join-Path $PSScriptRoot 'Interface.cs') (Join-Path $PSScriptRoot 'RobloxSettings.cs') (Join-Path $PSScriptRoot 'Launcher.cs') (Join-Path $PSScriptRoot 'EventCloser.cs') (Join-Path $PSScriptRoot 'Lang.cs') (Join-Path $PSScriptRoot 'Security.cs') (Join-Path $PSScriptRoot 'Updates.cs')
 if ($LASTEXITCODE -ne 0) { throw 'Echec de la compilation' }
 Get-Item $out | Select-Object Name, Length

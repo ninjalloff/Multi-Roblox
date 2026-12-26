@@ -22,7 +22,7 @@ using Microsoft.Web.WebView2.WinForms;
 
 [assembly: AssemblyTitle("Multi-Roblox")]
 [assembly: AssemblyProduct("Multi-Roblox")]
-[assembly: AssemblyVersion("1.7.0.0")]
+[assembly: AssemblyVersion("1.8.0.0")]
 
 namespace MultiRoblox
 {
@@ -100,6 +100,7 @@ namespace MultiRoblox
                 File.WriteAllBytes(loader, raw);
             LoadLibrary(loader);
             LoginForm.CleanProfiles();
+            Updates.CleanOld();
             if (firstRun)
                 using (var f = new LanguageForm(true))
                     if (f.ShowDialog() != DialogResult.OK) return;
@@ -116,6 +117,11 @@ namespace MultiRoblox
                 File.WriteAllText(asked, "");
                 using (var f = new PasswordForm(PasswordMode.Create, Store.Load, true)) f.ShowDialog();
             }
+            if (!Updates.Asked)
+                using (var f = new AskForm(Lang.T("Te prévenir des mises à jour ?"),
+                    Lang.T("À chaque ouverture, l'appli demandera à GitHub s'il existe une nouvelle version. GitHub verra ton adresse IP, comme quand tu visites un site. Rien sur toi ni sur tes comptes n'est envoyé."),
+                    Lang.T("Oui, me prévenir"), Lang.T("Non merci"), null, null, true))
+                    Updates.Enabled = f.ShowDialog() == DialogResult.OK;
             UiContext = new ApplicationContext(new MainForm());
             Application.Run(UiContext);
         }
@@ -124,11 +130,15 @@ namespace MultiRoblox
         static Mutex app;
 
         // Verrouiller = repartir avec un nouveau processus : les sessions des comptes quittent vraiment la memoire.
-        public static void Lock(bool minimized)
+        public static void Lock(bool minimized) { Restart(minimized ? "--minimized" : ""); }
+
+        public static void OpenPage(string url) { Process.Start(new ProcessStartInfo(url) { UseShellExecute = true }); }
+
+        public static void Restart(string args)
         {
             app.ReleaseMutex();
             app.Dispose();
-            Process.Start(new ProcessStartInfo(Application.ExecutablePath, minimized ? "--minimized" : "") { UseShellExecute = false }).Dispose();
+            Process.Start(new ProcessStartInfo(Application.ExecutablePath, args) { UseShellExecute = false }).Dispose();
             Environment.Exit(0);
         }
 

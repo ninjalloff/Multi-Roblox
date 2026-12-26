@@ -301,7 +301,7 @@ namespace MultiRoblox
         readonly Panel top;
         readonly RoundPanel gameBox;
         readonly TextBox game;
-        readonly Label status, empty;
+        readonly Label status, empty, updates;
         readonly RoundButton add, launchSel, launchAll, tidy, modeHome, modeGame, srcRecent, srcFav, settings, language, security;
         bool busy, playGame, following;
         int tileRequest;
@@ -322,7 +322,9 @@ namespace MultiRoblox
 
             top = new Panel { Dock = DockStyle.Top };
             var logo = new PictureBox { Left = Ui.S(20), Top = Ui.S(14), Width = Ui.S(40), Height = Ui.S(40), Image = Ui.Logo(40) };
-            var title = new Label { Text = "Multi-Roblox", Left = Ui.S(68), Top = Ui.S(17), AutoSize = true, Font = Ui.F(16, FontStyle.Bold) };
+            var title = new Label { Text = "Multi-Roblox", Left = Ui.S(68), Top = Ui.S(9), AutoSize = true, Font = Ui.F(16, FontStyle.Bold) };
+            updates = new Label { Text = "v" + Program.Version + "  ·  " + Lang.T("Mises à jour") + " ▾", Left = Ui.S(70), Top = Ui.S(42), AutoSize = true, ForeColor = Ui.Dim, Font = Ui.F(8.5f), Cursor = Cursors.Hand };
+            updates.Click += (s, e) => UpdateMenu();
             add = new RoundButton(Lang.T("+ Ajouter un compte"), 170, Ui.Btn) { Top = Ui.S(16) };
 
             language = new RoundButton(Lang.Code.ToUpperInvariant() + " ▾", 64, Ui.Btn) { Top = Ui.S(16), AccessibleName = Lang.T("Langue") };
@@ -346,7 +348,7 @@ namespace MultiRoblox
             srcFav = new RoundButton(Lang.T("Favoris") + " ▾", 230, Ui.Btn) { Left = srcRecent.Right + Ui.S(8), Top = Ui.S(162) };
             tiles = new FlowLayoutPanel { Left = Ui.S(20), Top = Ui.S(206), Height = Ui.S(136), AutoScroll = true, WrapContents = false };
             Ui.DarkScroll(tiles);
-            top.Controls.AddRange(new Control[] { logo, title, security, language, add, modeHome, modeGame, settings, gameBox, srcRecent, srcFav, tiles });
+            top.Controls.AddRange(new Control[] { logo, title, updates, security, language, add, modeHome, modeGame, settings, gameBox, srcRecent, srcFav, tiles });
             top.Resize += (s, e) =>
             {
                 add.Left = top.Width - add.Width - Ui.S(20);
@@ -421,7 +423,7 @@ namespace MultiRoblox
             base.Dispose(disposing);
         }
 
-        protected override void OnShown(EventArgs e) { base.OnShown(e); MutexHolder.Start(); autoLock.Start(); }
+        protected override void OnShown(EventArgs e) { base.OnShown(e); MutexHolder.Start(); autoLock.Start(); CheckUpdates(); }
 
         Rectangle ScreenArea() { return Screen.FromControl(this).WorkingArea; }
 
@@ -572,6 +574,73 @@ namespace MultiRoblox
             Store.Save(accounts);
             row.Dispose();
             UpdateUi();
+        }
+
+        // ---- Mises a jour
+
+        static bool updateChecked;
+
+        async void CheckUpdates()
+        {
+            if (updateChecked || !Updates.Enabled) return;
+            updateChecked = true; // une seule fois par ouverture, meme apres un changement de langue
+            Update u;
+            try { u = await Updates.Find(); }
+            catch (Exception) { return; /* pas de reseau ou GitHub indisponible : on reessaiera a la prochaine ouverture */ }
+            // On ne derange pas pendant un lancement ou une autre question.
+            while (!IsDisposed && u != null && (busy || !CanFocus || OwnedForms.Length > 0)) await Task.Delay(1000);
+            if (u != null && !IsDisposed) await OfferUpdate(u);
+        }
+
+        void UpdateMenu()
+        {
+            if (busy) return;
+            var menu = new ContextMenuStrip { ShowImageMargin = false, BackColor = Ui.Row, ForeColor = Ui.Text, Font = Font };
+            menu.Items.Add(new ToolStripMenuItem(Lang.T("Chercher une mise à jour"), null, async (s, e) => await SearchUpdate()) { ForeColor = Ui.Text });
+            bool on = Updates.Enabled;
+            menu.Items.Add(new ToolStripMenuItem(Lang.T(on ? "Ne plus me prévenir" : "Me prévenir à l'ouverture"), null, (s, e) =>
+            {
+                Updates.Enabled = !on;
+                status.Text = Lang.T(on ? "L'appli ne cherchera plus de mises à jour." : "L'appli cherchera les mises à jour à l'ouverture.");
+            }) { ForeColor = Ui.Text });
+            menu.Closed += (s, e) => BeginInvoke(new Action(menu.Dispose));
+            menu.Show(updates, 0, updates.Height + Ui.S(4));
+        }
+
+        async Task SearchUpdate()
+        {
+            status.Text = Lang.T("Recherche d'une mise à jour...");
+            try
+            {
+                Update u = await Updates.Find();
+                if (IsDisposed) return;
+                status.Text = u == null ? Lang.T("Tu as déjà la dernière version.") : "";
+                if (u != null && !busy) await OfferUpdate(u);
+            }
+            catch (Exception ex) { if (!IsDisposed) status.Text = Lang.T("Mise à jour impossible : {0}", ex.Message); }
+        }
+
+        async Task OfferUpdate(Update u)
+        {
+            using (var f = new AskForm(Lang.T("Mise à jour {0} disponible", u.Version),
+                Lang.T("Tu as la version {0}. L'appli va se relancer, tes comptes et tes Roblox ouverts ne sont pas touchés.", Program.Version),
+                Lang.T("Mettre à jour"), Lang.T("Plus tard"), Lang.T("Voir les nouveautés"), Updates.Page, false))
+                if (f.ShowDialog(this) != DialogResult.OK) return;
+            busy = true;
+            UpdateUi();
+            status.Text = Lang.T("Téléchargement de la version {0}...", u.Version);
+            try
+            {
+                await Updates.Install(u);
+                Program.Restart("");
+            }
+            catch (Exception ex)
+            {
+                busy = false;
+                if (IsDisposed) return;
+                UpdateUi();
+                status.Text = Lang.T("Mise à jour impossible : {0}", ex.Message);
+            }
         }
 
         void SecurityMenu()
