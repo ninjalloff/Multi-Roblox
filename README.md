@@ -16,6 +16,7 @@ Un launcher Windows pour jouer avec plusieurs comptes Roblox en même temps.
 - **Réglages** : FPS max, qualité, sensibilité, volume et textures, avec un mode éco pour économiser la RAM.
 - **Roblox déjà ouvert** : l'appli peut ajouter un compte à côté sans fermer le premier.
 - **Mot de passe** : il chiffre tes comptes sur ton PC, et l'appli se verrouille toute seule.
+- **Mises à jour** : si tu dis oui au premier lancement, l'appli te prévient quand une nouvelle version sort et l'installe en un clic.
 - **5 langues** : français, anglais, espagnol, portugais et allemand. Tu choisis au premier lancement, et tu peux changer en haut de l'appli.
 
 ## Utilisation
@@ -33,7 +34,8 @@ Il faut Windows 10 ou 11 (64 bits) et Roblox installé. La page de connexion uti
 - Elle garde ta session Roblox dans `%LOCALAPPDATA%\MultiRoblox\accounts.dat`, sur ton PC, chiffrée par Windows.
 - Avec un mot de passe (bouton **Sécurité**), ce fichier est aussi chiffré en AES-256, avec une clé tirée du mot de passe (PBKDF2). L'appli n'enregistre pas ce mot de passe. Si tu l'oublies, il faut reconnecter tes comptes.
 - Elle se verrouille alors après 10 minutes sans l'utiliser.
-- Elle ne contacte que les serveurs de Roblox. Il n'y a pas de statistiques ni de serveur à nous.
+- Elle contacte les serveurs de Roblox, et GitHub seulement si tu acceptes d'être prévenu des mises à jour ou si tu en cherches une. GitHub voit alors ton adresse IP, comme quand tu visites un site. Tu peux changer d'avis sous le nom de l'appli, dans **Mises à jour**.
+- Il n'y a pas de statistiques ni de serveur à nous.
 - **Limites** : un virus déjà actif peut lire ce que tu tapes, ou lire les sessions pendant que l'appli est déverrouillée. Roblox et ton navigateur gardent aussi leur propre session, que l'appli ne protège pas. Si tu penses être piraté, change ton mot de passe Roblox et déconnecte toutes les sessions depuis un autre appareil.
 - Ne partage jamais ta session Roblox : elle donne accès à ton compte.
 
@@ -53,7 +55,7 @@ Aucun outil à installer : le compilateur est fourni avec Windows.
 powershell -ExecutionPolicy Bypass -File src\build.ps1
 ```
 
-Pour publier une version, pousse un tag comme `v1.7` : GitHub compile le .exe et crée la release.
+Pour publier une version, pousse un tag comme `v1.8` : GitHub compile le .exe et crée la release.
 
 Pour ajouter une langue, complète les textes dans [src/Lang.cs](src/Lang.cs).
 
