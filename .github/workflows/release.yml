@@ -1,0 +1,29 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compiler
+        shell: powershell
+        run: ./src/build.ps1
+      - name: Publier
+        shell: powershell
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = $env:GITHUB_REF_NAME
+          $files = 'Multi-Roblox.exe', 'LICENSE', 'THIRD-PARTY.md'
+          # La release existe deja si le tag a ete cree depuis la page Releases
+          gh release view $tag
+          if ($LASTEXITCODE -eq 0) { gh release upload $tag $files --clobber }
+          else { gh release create $tag $files --title "Multi-Roblox $tag" --generate-notes }
+          exit $LASTEXITCODE
