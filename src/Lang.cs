@@ -54,6 +54,31 @@ namespace MultiRoblox
             { "session expirée, reconnecte ce compte avec « Ajouter un compte »", new[] { "session expired, sign in again with \"Add account\"", "sesión caducada, vuelve a conectar la cuenta con «Añadir cuenta»", "sessão expirada, conecte de novo com \"Adicionar conta\"", "Sitzung abgelaufen, melde dich über „Konto hinzufügen“ neu an" } },
             { "Roblox a refusé le lancement (code {0})", new[] { "Roblox refused the launch (code {0})", "Roblox rechazó el inicio (código {0})", "O Roblox recusou a abertura (código {0})", "Roblox hat den Start abgelehnt (Code {0})" } },
             { "Roblox a refusé le lancement", new[] { "Roblox refused the launch", "Roblox rechazó el inicio", "O Roblox recusou a abertura", "Roblox hat den Start abgelehnt" } },
+            { "Sécurité", new[] { "Security", "Seguridad", "Segurança", "Sicherheit" } },
+            { "Protège tes comptes", new[] { "Protect your accounts", "Protege tus cuentas", "Proteja suas contas", "Schütze deine Konten" } },
+            { "Ce mot de passe chiffre tes comptes sur ce PC. L'appli le demandera à chaque ouverture. N'utilise pas ton mot de passe Roblox.", new[] { "This password encrypts your accounts on this PC. The app will ask for it every time it opens. Don't use your Roblox password.", "Esta contraseña cifra tus cuentas en este PC. La app la pedirá cada vez que se abra. No uses tu contraseña de Roblox.", "Esta senha criptografa suas contas neste PC. O app vai pedi-la sempre que abrir. Não use sua senha do Roblox.", "Dieses Passwort verschlüsselt deine Konten auf diesem PC. Die App fragt bei jedem Öffnen danach. Nimm nicht dein Roblox-Passwort." } },
+            { "Tes comptes resteront chiffrés par Windows, mais un virus sur ce PC pourra les lire.", new[] { "Your accounts stay encrypted by Windows, but malware on this PC could read them.", "Tus cuentas seguirán cifradas por Windows, pero un virus en este PC podría leerlas.", "Suas contas continuam criptografadas pelo Windows, mas um vírus neste PC poderia lê-las.", "Deine Konten bleiben durch Windows verschlüsselt, aber Schadsoftware auf diesem PC könnte sie lesen." } },
+            { "Entre ton mot de passe", new[] { "Enter your password", "Escribe tu contraseña", "Digite sua senha", "Gib dein Passwort ein" } },
+            { "Mot de passe", new[] { "Password", "Contraseña", "Senha", "Passwort" } },
+            { "Mot de passe actuel", new[] { "Current password", "Contraseña actual", "Senha atual", "Aktuelles Passwort" } },
+            { "Nouveau mot de passe ({0} caractères minimum)", new[] { "New password (at least {0} characters)", "Nueva contraseña (mínimo {0} caracteres)", "Nova senha (mínimo de {0} caracteres)", "Neues Passwort (mindestens {0} Zeichen)" } },
+            { "Encore une fois", new[] { "Type it again", "Otra vez", "Mais uma vez", "Noch einmal" } },
+            { "Si tu l'oublies, personne ne peut le retrouver : il faudra reconnecter tes comptes.", new[] { "If you forget it, nobody can recover it: you'll have to sign in to your accounts again.", "Si la olvidas, nadie puede recuperarla: tendrás que volver a conectar tus cuentas.", "Se você esquecer, ninguém pode recuperá-la: será preciso conectar as contas de novo.", "Wenn du es vergisst, kann es niemand wiederherstellen: Du musst deine Konten neu anmelden." } },
+            { "Trop court : {0} caractères minimum.", new[] { "Too short: at least {0} characters.", "Demasiado corta: mínimo {0} caracteres.", "Curta demais: mínimo de {0} caracteres.", "Zu kurz: mindestens {0} Zeichen." } },
+            { "Les deux mots de passe sont différents.", new[] { "The two passwords don't match.", "Las dos contraseñas son distintas.", "As duas senhas são diferentes.", "Die beiden Passwörter sind verschieden." } },
+            { "Mot de passe incorrect.", new[] { "Wrong password.", "Contraseña incorrecta.", "Senha incorreta.", "Falsches Passwort." } },
+            { "Déverrouiller", new[] { "Unlock", "Desbloquear", "Desbloquear", "Entsperren" } },
+            { "Mot de passe oublié", new[] { "Forgot password", "Olvidé la contraseña", "Esqueci a senha", "Passwort vergessen" } },
+            { "Plus tard", new[] { "Later", "Más tarde", "Mais tarde", "Später" } },
+            { "Enlever", new[] { "Remove", "Quitar", "Remover", "Entfernen" } },
+            { "Sans le mot de passe, les comptes enregistrés sont illisibles.\nLes effacer de l'appli et repartir de zéro ? Tes comptes Roblox ne sont pas supprimés.", new[] { "Without the password, the saved accounts can't be read.\nErase them from the app and start over? Your Roblox accounts are not deleted.", "Sin la contraseña, las cuentas guardadas no se pueden leer.\n¿Borrarlas de la app y empezar de cero? Tus cuentas de Roblox no se eliminan.", "Sem a senha, as contas salvas não podem ser lidas.\nApagá-las do app e começar do zero? Suas contas do Roblox não são excluídas.", "Ohne das Passwort sind die gespeicherten Konten nicht lesbar.\nAus der App löschen und neu anfangen? Deine Roblox-Konten werden nicht gelöscht." } },
+            { "Verrouiller maintenant", new[] { "Lock now", "Bloquear ahora", "Bloquear agora", "Jetzt sperren" } },
+            { "Changer le mot de passe", new[] { "Change password", "Cambiar la contraseña", "Mudar a senha", "Passwort ändern" } },
+            { "Enlever le mot de passe", new[] { "Remove password", "Quitar la contraseña", "Remover a senha", "Passwort entfernen" } },
+            { "Mot de passe activé. L'appli se verrouille après {0} minutes sans l'utiliser.", new[] { "Password on. The app locks after {0} minutes without use.", "Contraseña activada. La app se bloquea tras {0} minutos sin usarla.", "Senha ativada. O app bloqueia após {0} minutos sem uso.", "Passwort aktiv. Die App sperrt sich nach {0} Minuten ohne Nutzung." } },
+            { "Mot de passe changé.", new[] { "Password changed.", "Contraseña cambiada.", "Senha alterada.", "Passwort geändert." } },
+            { "Mot de passe enlevé.", new[] { "Password removed.", "Contraseña quitada.", "Senha removida.", "Passwort entfernt." } },
+
             { "Connexion à Roblox", new[] { "Sign in to Roblox", "Iniciar sesión en Roblox", "Entrar no Roblox", "Bei Roblox anmelden" } },
             { "La page de connexion ne s'ouvre pas : {0}", new[] { "The sign-in page won't open: {0}", "La página de inicio de sesión no se abre: {0}", "A página de login não abre: {0}", "Die Anmeldeseite lässt sich nicht öffnen: {0}" } },
 
@@ -122,7 +147,7 @@ namespace MultiRoblox
             Ui.DarkTitle(this);
 
             int width = Ui.S(360), y = Ui.S(24);
-            var logo = new PictureBox { Left = (width - Ui.S(56)) / 2, Top = y, Width = Ui.S(56), Height = Ui.S(56), SizeMode = PictureBoxSizeMode.Zoom, Image = Image.FromStream(new MemoryStream(Program.Resource("logo.png"))) };
+            var logo = new PictureBox { Left = (width - Ui.S(56)) / 2, Top = y, Width = Ui.S(56), Height = Ui.S(56), Image = Ui.Logo(56) };
             y += Ui.S(68);
             var title = new Label { Text = Lang.T("Choisis ta langue"), Top = y, Width = width, Height = Ui.S(34), TextAlign = ContentAlignment.MiddleCenter, Font = Ui.F(14, FontStyle.Bold) };
             y += Ui.S(46);

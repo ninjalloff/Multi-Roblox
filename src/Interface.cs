@@ -29,6 +29,19 @@ namespace MultiRoblox
         public static int S(int v) { return (int)Math.Round(v * Scale); }
         public static Font F(float size, FontStyle st = FontStyle.Regular) { return new Font("Segoe UI", size, st); }
 
+        public static Bitmap Logo(int size)
+        {
+            var b = new Bitmap(S(size), S(size));
+            using (Image full = Image.FromStream(new MemoryStream(Program.Resource("logo.png"))))
+            using (Graphics g = Graphics.FromImage(b))
+            {
+                g.InterpolationMode = InterpolationMode.HighQualityBicubic; // reduction nette
+                g.PixelOffsetMode = PixelOffsetMode.HighQuality;
+                g.DrawImage(full, 0, 0, b.Width, b.Height);
+            }
+            return b;
+        }
+
         public static void DarkScroll(Control c) { c.HandleCreated += (s, e) => SetWindowTheme(c.Handle, "DarkMode_Explorer", null); }
         public static void DarkTitle(Form f) { f.HandleCreated += (s, e) => { int on = 1; DwmSetWindowAttribute(f.Handle, 20, ref on, 4); }; }
 
@@ -289,7 +302,7 @@ namespace MultiRoblox
         readonly RoundPanel gameBox;
         readonly TextBox game;
         readonly Label status, empty;
-        readonly RoundButton add, launchSel, launchAll, tidy, modeHome, modeGame, srcRecent, srcFav, settings, language;
+        readonly RoundButton add, launchSel, launchAll, tidy, modeHome, modeGame, srcRecent, srcFav, settings, language, security;
         bool busy, playGame, following;
         int tileRequest;
 
@@ -308,12 +321,14 @@ namespace MultiRoblox
             Ui.DarkTitle(this);
 
             top = new Panel { Dock = DockStyle.Top };
-            var logo = new PictureBox { Left = Ui.S(20), Top = Ui.S(14), Width = Ui.S(40), Height = Ui.S(40), SizeMode = PictureBoxSizeMode.Zoom, Image = Image.FromStream(new MemoryStream(Program.Resource("logo.png"))) };
+            var logo = new PictureBox { Left = Ui.S(20), Top = Ui.S(14), Width = Ui.S(40), Height = Ui.S(40), Image = Ui.Logo(40) };
             var title = new Label { Text = "Multi-Roblox", Left = Ui.S(68), Top = Ui.S(17), AutoSize = true, Font = Ui.F(16, FontStyle.Bold) };
             add = new RoundButton(Lang.T("+ Ajouter un compte"), 170, Ui.Btn) { Top = Ui.S(16) };
 
             language = new RoundButton(Lang.Code.ToUpperInvariant() + " ▾", 64, Ui.Btn) { Top = Ui.S(16), AccessibleName = Lang.T("Langue") };
             language.Click += (s, e) => PickLanguage();
+            security = new RoundButton(Lang.T("Sécurité"), 90, Ui.Btn) { Top = Ui.S(16) };
+            security.Click += (s, e) => SecurityMenu();
             
             modeHome = new RoundButton(Lang.T("Accueil Roblox"), 150, Ui.Accent) { Left = Ui.S(20), Top = Ui.S(70) };
             modeGame = new RoundButton(Lang.T("Un jeu"), 110, Ui.Btn) { Left = modeHome.Right + Ui.S(8), Top = Ui.S(70) };
@@ -331,11 +346,12 @@ namespace MultiRoblox
             srcFav = new RoundButton(Lang.T("Favoris") + " ▾", 230, Ui.Btn) { Left = srcRecent.Right + Ui.S(8), Top = Ui.S(162) };
             tiles = new FlowLayoutPanel { Left = Ui.S(20), Top = Ui.S(206), Height = Ui.S(136), AutoScroll = true, WrapContents = false };
             Ui.DarkScroll(tiles);
-            top.Controls.AddRange(new Control[] { logo, title, language, add, modeHome, modeGame, settings, gameBox, srcRecent, srcFav, tiles });
+            top.Controls.AddRange(new Control[] { logo, title, security, language, add, modeHome, modeGame, settings, gameBox, srcRecent, srcFav, tiles });
             top.Resize += (s, e) =>
             {
                 add.Left = top.Width - add.Width - Ui.S(20);
                 language.Left = add.Left - language.Width - Ui.S(8);
+                security.Left = language.Left - security.Width - Ui.S(8);
                 settings.Left = top.Width - settings.Width - Ui.S(20);
                 gameBox.Width = tiles.Width = top.Width - Ui.S(40);
                 game.Width = gameBox.Width - game.Left - Ui.S(12);
@@ -369,6 +385,8 @@ namespace MultiRoblox
             srcFav.Click += (s, e) => PickFavorites();
             game.TextChanged += (s, e) => MarkTile();
 
+            autoLock.Tick += (s, e) => CheckLock();
+
             try { accounts = Store.Load(); }
             catch (Exception ex)
             {
@@ -380,7 +398,30 @@ namespace MultiRoblox
             UpdateUi();
         }
 
-        protected override void OnShown(EventArgs e) { base.OnShown(e); MutexHolder.Start(); }
+        // ---- Verrouillage automatique : 10 minutes sans utiliser l'appli (jouer a Roblox ne compte pas).
+
+        const int LockMinutes = 10;
+        readonly Timer autoLock = new Timer { Interval = 15000 };
+        DateTime lastUse = DateTime.UtcNow;
+        Point lastMouse;
+
+        void CheckLock()
+        {
+            bool front = ActiveForm != null && Cursor.Position != lastMouse;
+            lastMouse = Cursor.Position;
+            if (front || busy || !Store.HasPassword) { lastUse = DateTime.UtcNow; return; }
+            if (DateTime.UtcNow - lastUse < TimeSpan.FromMinutes(LockMinutes) || OwnedForms.Length > 0) return;
+            autoLock.Stop();
+            Program.Lock(true);
+        }
+
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing) autoLock.Dispose();
+            base.Dispose(disposing);
+        }
+
+        protected override void OnShown(EventArgs e) { base.OnShown(e); MutexHolder.Start(); autoLock.Start(); }
 
         Rectangle ScreenArea() { return Screen.FromControl(this).WorkingArea; }
 
@@ -504,7 +545,7 @@ namespace MultiRoblox
             launchSel.Text = Lang.T("Lancer la sélection") + (n == 0 ? "" : " (" + n + ")");
             launchSel.Enabled = !busy && n > 0;
             launchAll.Enabled = !busy && accounts.Count > 0;
-            add.Enabled = language.Enabled = !busy;
+            add.Enabled = language.Enabled = security.Enabled = !busy;
         }
 
         void AddAccount()
@@ -531,6 +572,23 @@ namespace MultiRoblox
             Store.Save(accounts);
             row.Dispose();
             UpdateUi();
+        }
+
+        void SecurityMenu()
+        {
+            if (!Store.HasPassword) { AskPassword(PasswordMode.Create, "Mot de passe activé. L'appli se verrouille après {0} minutes sans l'utiliser."); return; }
+            var menu = new ContextMenuStrip { ShowImageMargin = false, BackColor = Ui.Row, ForeColor = Ui.Text, Font = Font };
+            menu.Items.Add(new ToolStripMenuItem(Lang.T("Verrouiller maintenant"), null, (s, e) => Program.Lock(false)) { ForeColor = Ui.Text });
+            menu.Items.Add(new ToolStripMenuItem(Lang.T("Changer le mot de passe"), null, (s, e) => AskPassword(PasswordMode.Change, "Mot de passe changé.")) { ForeColor = Ui.Text });
+            menu.Items.Add(new ToolStripMenuItem(Lang.T("Enlever le mot de passe"), null, (s, e) => AskPassword(PasswordMode.Remove, "Mot de passe enlevé.")) { ForeColor = Ui.Text });
+            menu.Closed += (s, e) => BeginInvoke(new Action(menu.Dispose));
+            menu.Show(security, 0, security.Height + Ui.S(4));
+        }
+
+        void AskPassword(PasswordMode mode, string done)
+        {
+            using (var f = new PasswordForm(mode, () => accounts, false))
+                if (f.ShowDialog(this) == DialogResult.OK) status.Text = Lang.T(done, LockMinutes);
         }
 
         void PickLanguage()

@@ -22,7 +22,7 @@ using Microsoft.Web.WebView2.WinForms;
 
 [assembly: AssemblyTitle("Multi-Roblox")]
 [assembly: AssemblyProduct("Multi-Roblox")]
-[assembly: AssemblyVersion("1.6.0.0")]
+[assembly: AssemblyVersion("1.7.0.0")]
 
 namespace MultiRoblox
 {
@@ -56,7 +56,7 @@ namespace MultiRoblox
 
             string name = MutexHolder.AppName + (string.IsNullOrEmpty(TestDir) ? "" : "_Test");
             bool mine;
-            var app = new Mutex(true, name, out mine);
+            app = new Mutex(true, name, out mine);
             if (!mine)
             {
                 CloseOther();
@@ -68,8 +68,7 @@ namespace MultiRoblox
                 MessageBox.Show(Lang.T("Ferme d'abord l'autre fenêtre Multi-Roblox, puis relance."), "Multi-Roblox");
                 return 1;
             }
-            StartUi(!chosen);
-            GC.KeepAlive(app);
+            StartUi(!chosen, args.Contains("--minimized"));
             return 0;
         }
 
@@ -91,7 +90,7 @@ namespace MultiRoblox
 
         // Separe de Main : les DLL WebView2 ne sont resolues qu'apres l'abonnement a AssemblyResolve.
         [MethodImpl(MethodImplOptions.NoInlining)]
-        static void StartUi(bool firstRun)
+        static void StartUi(bool firstRun, bool minimized)
         {
             byte[] raw = Resource("WebView2Loader.dll");
             string dir = Path.Combine(DataDir, "bin");
@@ -104,12 +103,35 @@ namespace MultiRoblox
             if (firstRun)
                 using (var f = new LanguageForm(true))
                     if (f.ShowDialog() != DialogResult.OK) return;
+            if (Store.Locked)
+                using (var f = new PasswordForm(PasswordMode.Unlock, null, false))
+                {
+                    if (minimized) f.WindowState = FormWindowState.Minimized;
+                    if (f.ShowDialog() != DialogResult.OK) return;
+                }
+            // Propose une seule fois ; ensuite, c'est dans le bouton Securite.
+            string asked = Path.Combine(DataDir, "mot-de-passe-propose");
+            if (!Store.HasPassword && !File.Exists(asked))
+            {
+                File.WriteAllText(asked, "");
+                using (var f = new PasswordForm(PasswordMode.Create, Store.Load, true)) f.ShowDialog();
+            }
             UiContext = new ApplicationContext(new MainForm());
             Application.Run(UiContext);
         }
 
         static ApplicationContext UiContext;
-        
+        static Mutex app;
+
+        // Verrouiller = repartir avec un nouveau processus : les sessions des comptes quittent vraiment la memoire.
+        public static void Lock(bool minimized)
+        {
+            app.ReleaseMutex();
+            app.Dispose();
+            Process.Start(new ProcessStartInfo(Application.ExecutablePath, minimized ? "--minimized" : "") { UseShellExecute = false }).Dispose();
+            Environment.Exit(0);
+        }
+
         // Rouvre la fenetre principale, par exemple dans une autre langue, sans relancer l'appli.
         public static void Reopen(MainForm old)
         {
@@ -118,7 +140,7 @@ namespace MultiRoblox
             next.Show();
             old.Close();
         }
-        
+
         public static byte[] Resource(string name)
         {
             using (Stream s = Assembly.GetExecutingAssembly().GetManifestResourceStream(name))
@@ -139,28 +161,6 @@ namespace MultiRoblox
         public string Name { get; set; }
         public string DisplayName { get; set; }
         public string Cookie { get; set; }
-    }
-
-    static class Store
-    {
-        static readonly string FilePath = Path.Combine(Program.DataDir, "accounts.dat");
-
-        // Chiffre par Windows (DPAPI) : lisible seulement par cette session Windows, sur ce PC.
-        public static List<Account> Load()
-        {
-            if (!File.Exists(FilePath)) return new List<Account>();
-            byte[] plain = ProtectedData.Unprotect(File.ReadAllBytes(FilePath), null, DataProtectionScope.CurrentUser);
-            return new JavaScriptSerializer().Deserialize<List<Account>>(Encoding.UTF8.GetString(plain));
-        }
-
-        public static void Save(List<Account> accounts)
-        {
-            byte[] plain = Encoding.UTF8.GetBytes(new JavaScriptSerializer().Serialize(accounts));
-            string tmp = FilePath + ".tmp";
-            File.WriteAllBytes(tmp, ProtectedData.Protect(plain, null, DataProtectionScope.CurrentUser));
-            if (File.Exists(FilePath)) File.Replace(tmp, FilePath, null);
-            else File.Move(tmp, FilePath);
-        }
     }
 
     class SessionExpiredException : Exception
@@ -362,6 +362,7 @@ namespace MultiRoblox
                 if (IsDisposed || Result != null) return;
                 Result = a;
                 timer.Stop();
+                web.CoreWebView2.CookieManager.DeleteAllCookies(); // la session ne reste que dans le fichier chiffre
                 DialogResult = DialogResult.OK;
             }
             catch (Exception) { /* pas encore connecte ou reseau coupe : on reessaie a la prochaine seconde */ }
