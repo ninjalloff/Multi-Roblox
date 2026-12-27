@@ -670,9 +670,16 @@ namespace MultiRoblox
         
         void EditSettings()
         {
-            using (var f = new SettingsForm(RobloxSettings.Load(RobloxSettings.RobloxDir)))
+            using (var f = new SettingsForm(RobloxSettings.Load() ?? RobloxSettings.Current()))
             {
-                if (f.ShowDialog(this) != DialogResult.OK) return;
+                DialogResult answer = f.ShowDialog(this);
+                if (answer == DialogResult.Ignore)
+                {
+                    RobloxSettings.Forget();
+                    status.Text = Lang.T("Les prochains Roblox lancés garderont tes réglages habituels.");
+                    return;
+                }
+                if (answer != DialogResult.OK) return;
                 f.Result.Save();
                 status.Text = Lang.T("Réglages enregistrés pour les prochains Roblox lancés.");
             }
@@ -713,8 +720,7 @@ namespace MultiRoblox
                     int before = grid.Find().Count;
                     try
                     {
-                        WindowGrid.ForceWindowed();
-                        try { RobloxSettings.Load(RobloxSettings.RobloxDir).Apply(RobloxSettings.RobloxDir); }
+                        try { RobloxSettings.ApplyForLaunch(); }
                         catch (Exception ex) { problem = Lang.T("réglages non appliqués ({0})", ex.Message); }
                         await launcher.Launch(row.Account, place);
                     }

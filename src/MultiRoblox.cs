@@ -22,13 +22,14 @@ using Microsoft.Web.WebView2.WinForms;
 
 [assembly: AssemblyTitle("Multi-Roblox")]
 [assembly: AssemblyProduct("Multi-Roblox")]
-[assembly: AssemblyVersion("1.8.0.0")]
+[assembly: AssemblyVersion("1.9.0.0")]
 
 namespace MultiRoblox
 {
     static class Program
     {
         static readonly string TestDir = Environment.GetEnvironmentVariable("MULTIROBLOX_TEST_DIR");
+        public static bool Testing { get { return !string.IsNullOrEmpty(TestDir); } }
         public static readonly string DataDir = !string.IsNullOrEmpty(TestDir) ? TestDir : Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "MultiRoblox");
 
@@ -43,6 +44,7 @@ namespace MultiRoblox
             ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
             Directory.CreateDirectory(DataDir);
             if (args.Length == 1 && args[0] == "--holder") return MutexHolder.Run();
+            if (args.Length == 1 && args[0] == "--restore") return RobloxSettings.RunRestore();
 
             AppDomain.CurrentDomain.AssemblyResolve += (s, e) =>
             {
@@ -101,6 +103,8 @@ namespace MultiRoblox
             LoadLibrary(loader);
             LoginForm.CleanProfiles();
             Updates.CleanOld();
+            try { RobloxSettings.CleanUp(); }
+            catch (Exception) { /* fichier occupe : on reessaiera a la prochaine ouverture */ }
             if (firstRun)
                 using (var f = new LanguageForm(true))
                     if (f.ShowDialog() != DialogResult.OK) return;

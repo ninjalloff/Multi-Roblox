@@ -134,26 +134,5 @@ namespace MultiRoblox
                 await Task.Delay(600);
             }
         }
-
-        // Roblox lit ce reglage au demarrage : sans ca il s'ouvre en plein ecran par-dessus les autres.
-        public static void ForceWindowed()
-        {
-            string dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Roblox");
-            if (!Directory.Exists(dir)) return;
-            foreach (string file in Directory.GetFiles(dir, "GlobalBasicSettings_*.xml").Where(f => !f.EndsWith("_Studio.xml")))
-            {
-                try { WindowedFile(file); }
-                catch (IOException) { }
-                catch (UnauthorizedAccessException) { }
-            }
-        }
-
-        public static void WindowedFile(string file)
-        {
-            string xml = File.ReadAllText(file);
-            string changed = xml.Replace("<bool name=\"Fullscreen\">true</bool>", "<bool name=\"Fullscreen\">false</bool>")
-                                .Replace("<bool name=\"StartMaximized\">true</bool>", "<bool name=\"StartMaximized\">false</bool>");
-            if (changed != xml) File.WriteAllText(file, changed, new UTF8Encoding(false));
-        }
     }
 }
