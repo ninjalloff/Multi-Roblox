@@ -13,7 +13,7 @@ Un launcher Windows pour jouer avec plusieurs comptes Roblox en même temps.
 - **Plusieurs comptes** : connecte-les une fois, puis lance-en un, une sélection ou tous.
 - **Fenêtres en mosaïque** : les Roblox se rangent côte à côte, sans se superposer.
 - **Accueil ou jeu** : ouvre l'accueil Roblox, un jeu récent, un favori, ou colle un lien ou un ID.
-- **Réglages** : FPS max, qualité, sensibilité, volume et textures, avec un mode éco pour économiser la RAM.
+- **Réglages** : FPS max, qualité, sensibilité, volume et textures, avec un mode éco pour économiser la RAM. Il est activé au départ (30 FPS, qualité basse) : change-le dans **Réglages Roblox**.
 - **Roblox déjà ouvert** : l'appli peut ajouter un compte à côté sans fermer le premier.
 - **Mot de passe** : il chiffre tes comptes sur ton PC, et l'appli se verrouille toute seule.
 - **Mises à jour** : si tu dis oui au premier lancement, l'appli te prévient quand une nouvelle version sort et l'installe en un clic.
@@ -39,6 +39,13 @@ Il faut Windows 10 ou 11 (64 bits) et Roblox installé. La page de connexion uti
 - **Limites** : un virus déjà actif peut lire ce que tu tapes, ou lire les sessions pendant que l'appli est déverrouillée. Roblox et ton navigateur gardent aussi leur propre session, que l'appli ne protège pas. Si tu penses être piraté, change ton mot de passe Roblox et déconnecte toutes les sessions depuis un autre appareil.
 - Ne partage jamais ta session Roblox : elle donne accès à ton compte.
 
+Les détails sont dans la [politique de confidentialité](PRIVACY.md).
+
+## Désinstaller
+
+1. Pour retrouver tes réglages Roblox : **Réglages Roblox**, **Mes réglages d'avant**, **Enregistrer**, puis lance Roblox une fois depuis l'appli.
+2. Ferme l'appli et supprime `Multi-Roblox.exe` et le dossier `%LOCALAPPDATA%\MultiRoblox`.
+
 ## Comment ça marche
 
 Roblox utilise un mutex, `ROBLOX_singletonMutex`, pour n'autoriser qu'une fenêtre : son propriétaire se ferme quand un autre Roblox démarre. Multi-Roblox prend ce mutex à sa place, donc aucun Roblox ne se ferme. Un petit processus le garde tant qu'un Roblox est ouvert, même si tu fermes l'appli.
@@ -58,6 +65,10 @@ powershell -ExecutionPolicy Bypass -File src\build.ps1
 Pour publier une version, pousse un tag comme `v1.8` : GitHub compile le .exe et crée la release.
 
 Pour ajouter une langue, complète les textes dans [src/Lang.cs](src/Lang.cs).
+
+## Code signing policy
+
+Les versions ne sont pas encore signées. Une demande est en préparation auprès de SignPath Foundation : voir la [code signing policy](CODE_SIGNING.md), qui explique aussi comment vérifier ton fichier.
 
 ## Avertissement
 
