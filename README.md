@@ -13,7 +13,7 @@ Un launcher Windows pour jouer avec plusieurs comptes Roblox en même temps.
 - **Plusieurs comptes** : connecte-les une fois, puis lance-en un, une sélection ou tous.
 - **Fenêtres en mosaïque** : les Roblox se rangent côte à côte, sans se superposer.
 - **Accueil ou jeu** : ouvre l'accueil Roblox, un jeu récent, un favori, ou colle un lien ou un ID.
-- **Réglages** : FPS max, qualité, sensibilité, volume et textures, avec un mode éco pour économiser la RAM. Il est activé au départ (30 FPS, qualité basse) : change-le dans **Réglages Roblox**.
+- **Réglages** : FPS max, qualité, sensibilité, volume et textures, avec un mode éco pour économiser la RAM. Ils servent seulement aux Roblox lancés depuis l'appli : ton Roblox normal garde les siens.
 - **Roblox déjà ouvert** : l'appli peut ajouter un compte à côté sans fermer le premier.
 - **Mot de passe** : il chiffre tes comptes sur ton PC, et l'appli se verrouille toute seule.
 - **Mises à jour** : si tu dis oui au premier lancement, l'appli te prévient quand une nouvelle version sort et l'installe en un clic.
@@ -43,8 +43,7 @@ Les détails sont dans la [politique de confidentialité](PRIVACY.md).
 
 ## Désinstaller
 
-1. Pour retrouver tes réglages Roblox : **Réglages Roblox**, **Mes réglages d'avant**, **Enregistrer**, puis lance Roblox une fois depuis l'appli.
-2. Ferme l'appli et supprime `Multi-Roblox.exe` et le dossier `%LOCALAPPDATA%\MultiRoblox`.
+Ferme Roblox et l'appli, attends quelques secondes, puis supprime `Multi-Roblox.exe` et le dossier `%LOCALAPPDATA%\MultiRoblox`.
 
 ## Comment ça marche
 
@@ -52,7 +51,7 @@ Roblox utilise un mutex, `ROBLOX_singletonMutex`, pour n'autoriser qu'une fenêt
 
 Si un Roblox était ouvert avant l'appli, elle ferme son handle `ROBLOX_singletonEvent`, comme on le ferait à la main dans Process Explorer.
 
-Le mode éco modifie le fichier de réglages de Roblox et utilise uniquement des options de la [liste autorisée par Roblox](https://devforum.roblox.com/t/allowlist-for-local-client-configuration-via-fast-flags/3966569).
+Si tu choisis des réglages, l'appli les écrit dans les fichiers de Roblox juste avant un lancement, puis remet les tiens une fois Roblox démarré, et encore après sa fermeture. Sans réglage choisi, elle désactive seulement le plein écran, le temps du lancement. Le mode éco utilise uniquement des options de la [liste autorisée par Roblox](https://devforum.roblox.com/t/allowlist-for-local-client-configuration-via-fast-flags/3966569).
 
 ## Compiler
 
@@ -62,7 +61,7 @@ Aucun outil à installer : le compilateur est fourni avec Windows.
 powershell -ExecutionPolicy Bypass -File src\build.ps1
 ```
 
-Pour publier une version, pousse un tag comme `v1.8` : GitHub compile le .exe et crée la release.
+Pour publier une version, pousse un tag comme `v1.9` : GitHub compile le .exe et crée la release.
 
 Pour ajouter une langue, complète les textes dans [src/Lang.cs](src/Lang.cs).
 
